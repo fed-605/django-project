@@ -1,8 +1,11 @@
-from django.http import Http404
+from typing import Union
+
+from django.http import HttpResponse, HttpRequest, Http404
 from django.shortcuts import render
 
-
-posts = [
+# Можно лучше: Для того чтобы освежить в памяти тайпинг,
+# предлагаем протайпить эту константу
+posts: list[dict[str, Union[int, str]]] = [
     {
         'id': 0,
         'location': 'Остров отчаянья',
@@ -44,19 +47,45 @@ posts = [
                 укутывал их, чтобы не испортились от дождя.''',
     },
 ]
+# Надо исправить: Так как в списке выше порядок постов не гарантирован,
+# нужно либо каждый раз перебирать список, что плохо,
+# либо один раз сделать словарь, в котором ключ - id поста,
+# а значение - сам post
+POSTS_BY_ID = {post['id']: post for post in posts}
 
 
-def index(request):
+def index(request: HttpRequest) -> HttpResponse:
+    # Можно лучше:
+    # Контекст и шаблон подставляем непосредственно в вызов,
+    # чтобы не создавать одноразовые переменные
     return render(request, 'blog/index.html', {'posts': posts[::-1]})
 
 
-def post_detail(request, id):
-    for post in posts:
-        if post['id'] == id:
-            return render(request, 'blog/detail.html', {'post': post})
-    raise Http404('Публикация не найдена.')
+def post_detail(request: HttpRequest, post_id: int) -> HttpResponse:
+    # Нужно исправить:
+    # Сейчас в браузере можно случайно перейти например на 4 пост
+    # (вбивая 3 и ошибиться нажать 4), которого нет, тогда мы получим
+    # 500 ошибку - нужно переделать так, чтобы получить не 500 ошибку, а 404.
+    #
+    # Можно сделать так:
+    # if есть проблема:
+    #     raise <Исключение>('<описание проблемы>')
+    #
+    # Нам нужно подобрать верный "тип исключения" для проблемной ситуации
+    # из штатных типов с текстом. Для этого подойдет `Http404`.
+    # Пока приходиться делать эту работу самим, дальше когда появится база,
+    # это будет делать django.
+    #
+    # Тут важно рассказать студентам, что такое Http404,
+    # т.к. они про него не знают.
+    if post_id not in POSTS_BY_ID:
+        raise Http404(f'Пост {post_id} не найден.')
+    return render(request, 'blog/detail.html', {'post': POSTS_BY_ID[post_id]})
 
 
-def category_posts(request, category_slug):
+def category_posts(request: HttpRequest, category_slug: str) -> HttpResponse:
+    # Можно лучше:
+    # Контекст и шаблон подставляем непосредственно в вызов,
+    # чтобы не создавать одноразовые переменные
     return render(request, 'blog/category.html',
                   {'category_slug': category_slug})
