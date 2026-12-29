@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+  <h1>Вход</h1>
+  {% include "includes/form.html" with button="Войти" %}
+  <a href="{% url 'password_reset' %}">Забыли пароль?</a>
+{% endblock %}

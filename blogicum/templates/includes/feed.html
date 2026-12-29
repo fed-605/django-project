@@ -1,0 +1,14 @@
+{% for post in page_obj %}
+  <article class="mb-4">
+    {% include "includes/post_card.html" %}
+  </article>
+{% empty %}
+  <p>Публикаций пока нет.</p>
+{% endfor %}
+{% if page_obj.has_other_pages %}
+  <nav aria-label="Страницы">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Назад</a>{% endif %}
+    <span class="mx-2">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Далее</a>{% endif %}
+  </nav>
+{% endif %}

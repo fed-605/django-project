@@ -1,13 +1,20 @@
-<div class="card" style="width: 40rem;">
+<div class="card" style="max-width: 40rem;">
   <div class="card-body">
     <h5 class="card-title">{{ post.title }}</h5>
     <h6 class="card-subtitle mb-2 text-muted">
       <small>
         {{ post.pub_date|date:"d E Y" }} | {% if post.location and post.location.is_published %}{{ post.location.name }}{% else %}Планета Земля{% endif %}<br>
-        От автора @{{ post.author.username }} в категории {% include "includes/category_link.html" %}
+        От автора <a href="{% url 'blog:profile' post.author.username %}">@{{ post.author.username }}</a> в категории {% include "includes/category_link.html" %}
       </small>
     </h6>
+    {% if not post.is_published or not post.category.is_published %}
+      <p>Снято с публикации</p>
+    {% elif post.pub_date > now %}
+      <p>Отложенная публикация</p>
+    {% endif %}
+    {% include "includes/image.html" %}
     <p class="card-text">{{ post.text|truncatewords:10 }}</p>
     <a href="{% url 'blog:post_detail' post.id %}" class="card-link">Читать полный текст</a>
+    <a class="card-link" href="{% url 'blog:post_detail' post.pk %}#comments">Комментарии ({{ post.comment_count }})</a>
   </div>
 </div>

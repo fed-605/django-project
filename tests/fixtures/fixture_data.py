@@ -5,7 +5,7 @@ import pytz
 from django.contrib.auth import get_user_model
 
 N_TEST_POSTS = 4
-N_POSTS_LIMIT = 5
+N_POSTS_LIMIT = 10
 
 
 @pytest.fixture

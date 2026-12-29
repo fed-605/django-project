@@ -5,8 +5,31 @@
 {% block content %}
   <article>
     <p>{{ post.pub_date|date:"d E Y" }} | {% if post.location and post.location.is_published %}{{ post.location.name }}{% else %}Планета Земля{% endif %}<br>
-      <small>От автора @{{ post.author.username }} в категории {% include "includes/category_link.html" %}</small></p>
+      <small>От автора <a href="{% url 'blog:profile' post.author.username %}">@{{ post.author.username }}</a> в категории {% include "includes/category_link.html" %}</small></p>
     <h3>{{ post.title }}</h3>
+    {% include "includes/image.html" %}
     <p>{{ post.text|linebreaksbr }}</p>
+    {% if user == post.author %}
+      <a href="{% url 'blog:edit_post' post.pk %}">Редактировать</a>
+      <a href="{% url 'blog:delete_post' post.pk %}">Удалить</a>
+    {% endif %}
   </article>
+  <h2 class="mt-4" id="comments">Комментарии</h2>
+  {% if user.is_authenticated %}
+    {% url 'blog:add_comment' post.pk as comment_url %}
+    {% include "includes/form.html" with action=comment_url button="Отправить" %}
+  {% else %}
+    <a href="{% url 'login' %}?next={{ request.path }}">Войдите, чтобы оставить комментарий</a>
+  {% endif %}
+  {% for comment in comments %}
+    <article class="border-top py-3">
+      <a href="{% url 'blog:profile' comment.author.username %}">@{{ comment.author.username }}</a>
+      <small>{{ comment.created_at|date:"d E Y H:i" }}</small>
+      <p>{{ comment.text|linebreaksbr }}</p>
+      {% if user == comment.author %}
+        <a href="{% url 'blog:edit_comment' post.pk comment.pk %}">Редактировать</a>
+        <a href="{% url 'blog:delete_comment' post.pk comment.pk %}">Удалить</a>
+      {% endif %}
+    </article>
+  {% endfor %}
 {% endblock %}

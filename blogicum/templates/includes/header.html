@@ -23,6 +23,16 @@
               Наши правила
             </a>
           </li>
+          {% if user.is_authenticated %}
+            <li><a class="nav-link" href="{% url 'blog:create_post' %}">Написать пост</a></li>
+            <li><a class="nav-link" href="{% url 'blog:profile' user.username %}">@{{ user.username }}</a></li>
+            <li><form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}<button class="btn btn-link">Выйти</button>
+            </form></li>
+          {% else %}
+            <li><a class="nav-link" href="{% url 'login' %}">Войти</a></li>
+            <li><a class="nav-link" href="{% url 'registration' %}">Регистрация</a></li>
+          {% endif %}
         </ul>
       {% endwith %}
     </div>

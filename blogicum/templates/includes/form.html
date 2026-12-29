@@ -1,0 +1,6 @@
+<form method="post" class="blog-form mb-3" {% if action %}action="{{ action }}"{% endif %} {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+  {% csrf_token %}
+  {% if not delete %}{{ form.as_p }}{% endif %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <button class="btn {% if delete %}btn-danger{% else %}btn-primary{% endif %}">{{ button|default:"Сохранить" }}</button>
+</form>

@@ -144,14 +144,13 @@ def test_many_posts_on_category_page(
         user_client, many_posts_with_published_locations,
         category_page_post_list_context_key):
     category = many_posts_with_published_locations[0].category
-    response = user_client.get(f'/category/{category.slug}/')
-    context_post_list = response.context.get(
-        category_page_post_list_context_key)
-    assert len(context_post_list) == len(
-        many_posts_with_published_locations), (
-        'Убедитесь, что на странице категории '
-        'отображаются все относящиеся к ней опубликованные посты.'
-    )
+    posts = []
+    for page in (1, 2):
+        response = user_client.get(f'/category/{category.slug}/?page={page}')
+        page_posts = response.context[category_page_post_list_context_key]
+        assert len(page_posts) == 10
+        posts.extend(page_posts)
+    assert set(posts) == set(many_posts_with_published_locations)
 
 
 def test_no_other_posts_on_category_page(

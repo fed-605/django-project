@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{% if delete %}Удалить комментарий?{% elif comment %}Редактировать комментарий{% else %}Добавить комментарий{% endif %}{% endblock %}
+{% block content %}
+  <h1>{% if delete %}Удалить комментарий?{% elif comment %}Редактировать комментарий{% else %}Добавить комментарий{% endif %}</h1>
+{% if delete %}
+  <p>{{ comment.text|linebreaksbr }}</p>
+  {% include "includes/form.html" with button="Удалить" %}
+{% else %}
+  {% include "includes/form.html" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if delete %}Удалить публикацию?{% elif post %}Редактировать публикацию{% else %}Добавить публикацию{% endif %}{% endblock %}
+{% block content %}
+  <h1>{% if delete %}Удалить публикацию?{% elif post %}Редактировать публикацию{% else %}Добавить публикацию{% endif %}</h1>
+{% if delete %}
+  <h2>{{ post.title }}</h2>
+  {% include "includes/image.html" %}
+  <p>{{ post.text|linebreaksbr }}</p>
+  {% include "includes/form.html" with button="Удалить" %}
+{% else %}
+  {% include "includes/form.html" %}
+{% endif %}
+{% endblock %}

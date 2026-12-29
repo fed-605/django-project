@@ -49,6 +49,7 @@ class Location(PublishedModel):
 
 
 class Post(PublishedModel):
+    image = models.ImageField('Изображение', upload_to='posts/', blank=True)
     title = models.CharField('Заголовок', max_length=MAX_LENGTH)
     text = models.TextField('Текст')
     pub_date = models.DateTimeField(
@@ -83,3 +84,18 @@ class Post(PublishedModel):
 
     def __str__(self):
         return self.title
+
+
+class Comment(models.Model):
+    post = models.ForeignKey(
+        Post, on_delete=models.CASCADE, related_name='comments',
+    )
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.TextField('Комментарий')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('created_at', 'pk')
+
+    def __str__(self):
+        return self.text[:50]
